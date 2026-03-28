@@ -1,53 +1,35 @@
-# UC6 – Sort custom objects using Quick Sort with key (e.g., sort by age)
+# UC7 – Analyze time complexity of Quick Sort with different input sizes
 
-from typing import List, Callable, TypeVar
-
-T = TypeVar("T")
-
-
-class Person:
-    """Represents a person with name and age."""
-
-    def __init__(self, name: str, age: int) -> None:
-        self.name = name
-        self.age = age
-
-    def __repr__(self) -> str:
-        return f"({self.name}, {self.age})"
+from typing import List
+import time
+import random
 
 
 class QuickSort:
-    """Class to implement Quick Sort for custom objects."""
+    """Class to implement Quick Sort."""
 
     @staticmethod
-    def sort(data: List[T], key: Callable[[T], int]) -> List[T]:
-        """
-        Sorts objects using Quick Sort based on a key.
-
-        :param data: List of objects
-        :param key: Function to extract comparison key
-        :return: Sorted list
-        """
+    def sort(data: List[int]) -> List[int]:
         if len(data) <= 1:
             return data
 
-        QuickSort._quick_sort(data, 0, len(data) - 1, key)
+        QuickSort._quick_sort(data, 0, len(data) - 1)
         return data
 
     @staticmethod
-    def _quick_sort(data: List[T], low: int, high: int, key: Callable[[T], int]) -> None:
+    def _quick_sort(data: List[int], low: int, high: int) -> None:
         if low < high:
-            pivot_index = QuickSort._partition(data, low, high, key)
-            QuickSort._quick_sort(data, low, pivot_index - 1, key)
-            QuickSort._quick_sort(data, pivot_index + 1, high, key)
+            pivot_index = QuickSort._partition(data, low, high)
+            QuickSort._quick_sort(data, low, pivot_index - 1)
+            QuickSort._quick_sort(data, pivot_index + 1, high)
 
     @staticmethod
-    def _partition(data: List[T], low: int, high: int, key: Callable[[T], int]) -> int:
-        pivot = key(data[high])
+    def _partition(data: List[int], low: int, high: int) -> int:
+        pivot: int = data[high]
         i: int = low - 1
 
         for j in range(low, high):
-            if key(data[j]) <= pivot:
+            if data[j] <= pivot:
                 i += 1
                 data[i], data[j] = data[j], data[i]
 
@@ -55,22 +37,24 @@ class QuickSort:
         return i + 1
 
 
+def analyze_performance(sizes: List[int]) -> None:
+    """Analyze execution time for Quick Sort."""
+    for size in sizes:
+        data: List[int] = [random.randint(1, 1000) for _ in range(size)]
+
+        start_time: float = time.time()
+        QuickSort.sort(data.copy())
+        end_time: float = time.time()
+
+        print(f"Input Size: {size}, Time Taken: {end_time - start_time:.6f} seconds")
+
+
 def main() -> None:
     """Main execution function."""
-    people: List[Person] = [
-        Person("Alice", 30),
-        Person("Bob", 25),
-        Person("Charlie", 30),
-        Person("David", 20),
-    ]
+    sizes: List[int] = [10, 100, 1000, 5000]
 
-    print("Original List:", people)
-
-    sorted_people: List[Person] = QuickSort.sort(
-        people.copy(), key=lambda person: person.age
-    )
-
-    print("Sorted List (by age):", sorted_people)
+    print("Quick Sort Time Complexity Analysis:")
+    analyze_performance(sizes)
 
 
 if __name__ == "__main__":
