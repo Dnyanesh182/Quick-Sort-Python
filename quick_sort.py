@@ -1,34 +1,31 @@
-# UC3 – Count number of comparisons performed during partitioning
+# UC4 – Handle sorting of duplicate elements correctly
 
-from typing import List, Tuple
+from typing import List
 
 
 class QuickSort:
-    """Class to implement Quick Sort with comparison counting."""
+    """Class to implement Quick Sort handling duplicates."""
 
     @staticmethod
-    def sort(data: List[int]) -> Tuple[List[int], int]:
+    def sort(data: List[int]) -> List[int]:
         """
-        Sorts list and counts comparisons.
+        Sorts list with proper handling of duplicate elements.
 
         :param data: List of integers
-        :return: Tuple of (sorted list, comparison count)
+        :return: Sorted list
         """
         if len(data) <= 1:
-            return data, 0
+            return data
 
-        comparisons: int = 0
-        QuickSort._quick_sort(data, 0, len(data) - 1, comparisons)
-        return data, QuickSort._comparison_count
-
-    _comparison_count: int = 0
+        QuickSort._quick_sort(data, 0, len(data) - 1)
+        return data
 
     @staticmethod
-    def _quick_sort(data: List[int], low: int, high: int, _: int) -> None:
+    def _quick_sort(data: List[int], low: int, high: int) -> None:
         if low < high:
             pivot_index = QuickSort._partition(data, low, high)
-            QuickSort._quick_sort(data, low, pivot_index - 1, _)
-            QuickSort._quick_sort(data, pivot_index + 1, high, _)
+            QuickSort._quick_sort(data, low, pivot_index - 1)
+            QuickSort._quick_sort(data, pivot_index + 1, high)
 
     @staticmethod
     def _partition(data: List[int], low: int, high: int) -> int:
@@ -36,8 +33,7 @@ class QuickSort:
         i: int = low - 1
 
         for j in range(low, high):
-            QuickSort._comparison_count += 1
-            if data[j] <= pivot:
+            if data[j] <= pivot:  # handles duplicates properly
                 i += 1
                 data[i], data[j] = data[j], data[i]
 
@@ -47,14 +43,13 @@ class QuickSort:
 
 def main() -> None:
     """Main execution function."""
-    data: List[int] = [64, 34, 25, 12, 22, 11, 90]
+    data: List[int] = [5, 3, 8, 3, 9, 5, 1]
 
     print("Original List:", data)
 
-    sorted_data, comparisons = QuickSort.sort(data.copy())
+    sorted_data: List[int] = QuickSort.sort(data.copy())
 
     print("Sorted List:", sorted_data)
-    print("Total Comparisons:", comparisons)
 
 
 if __name__ == "__main__":
