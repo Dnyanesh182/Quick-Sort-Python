@@ -1,17 +1,17 @@
-# UC4 – Handle sorting of duplicate elements correctly
+# UC5 – Apply Quick Sort on list of strings using lexicographical order
 
 from typing import List
 
 
 class QuickSort:
-    """Class to implement Quick Sort handling duplicates."""
+    """Class to implement Quick Sort for strings."""
 
     @staticmethod
-    def sort(data: List[int]) -> List[int]:
+    def sort(data: List[str]) -> List[str]:
         """
-        Sorts list with proper handling of duplicate elements.
+        Sorts a list of strings lexicographically using Quick Sort.
 
-        :param data: List of integers
+        :param data: List of strings
         :return: Sorted list
         """
         if len(data) <= 1:
@@ -21,19 +21,19 @@ class QuickSort:
         return data
 
     @staticmethod
-    def _quick_sort(data: List[int], low: int, high: int) -> None:
+    def _quick_sort(data: List[str], low: int, high: int) -> None:
         if low < high:
             pivot_index = QuickSort._partition(data, low, high)
             QuickSort._quick_sort(data, low, pivot_index - 1)
             QuickSort._quick_sort(data, pivot_index + 1, high)
 
     @staticmethod
-    def _partition(data: List[int], low: int, high: int) -> int:
-        pivot: int = data[high]
+    def _partition(data: List[str], low: int, high: int) -> int:
+        pivot: str = data[high]
         i: int = low - 1
 
         for j in range(low, high):
-            if data[j] <= pivot:  # handles duplicates properly
+            if data[j] <= pivot:
                 i += 1
                 data[i], data[j] = data[j], data[i]
 
@@ -43,11 +43,11 @@ class QuickSort:
 
 def main() -> None:
     """Main execution function."""
-    data: List[int] = [5, 3, 8, 3, 9, 5, 1]
+    data: List[str] = ["banana", "apple", "cherry", "date"]
 
     print("Original List:", data)
 
-    sorted_data: List[int] = QuickSort.sort(data.copy())
+    sorted_data: List[str] = QuickSort.sort(data.copy())
 
     print("Sorted List:", sorted_data)
 
