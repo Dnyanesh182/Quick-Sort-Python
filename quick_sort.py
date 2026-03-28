@@ -1,47 +1,67 @@
-# UC9 – Optimize Quick Sort using randomized pivot / median-of-three strategy
+# UC10 – Refactor Quick Sort implementation using clean code practices and reusable functions
 
-from typing import List
-import random
+from typing import List, TypeVar, Callable, Optional
+
+T = TypeVar("T")
 
 
 class QuickSort:
-    """Class to implement optimized Quick Sort with randomized pivot."""
+    """Refactored, generic Quick Sort implementation."""
 
     @staticmethod
-    def sort(data: List[int]) -> List[int]:
+    def sort(
+        data: List[T],
+        key: Optional[Callable[[T], int]] = None,
+        reverse: bool = False,
+    ) -> List[T]:
         """
-        Sorts list using Quick Sort with randomized pivot.
+        Generic Quick Sort with key and reverse support.
 
-        :param data: List of integers
+        :param data: List of elements
+        :param key: Optional key function
+        :param reverse: Sort descending if True
         :return: Sorted list
         """
         if len(data) <= 1:
             return data
 
-        QuickSort._quick_sort(data, 0, len(data) - 1)
+        key_func: Callable[[T], int] = key if key else lambda x: x
+
+        QuickSort._quick_sort(data, 0, len(data) - 1, key_func, reverse)
         return data
 
     @staticmethod
-    def _quick_sort(data: List[int], low: int, high: int) -> None:
+    def _quick_sort(
+        data: List[T],
+        low: int,
+        high: int,
+        key: Callable[[T], int],
+        reverse: bool,
+    ) -> None:
         if low < high:
-            pivot_index = QuickSort._randomized_partition(data, low, high)
-            QuickSort._quick_sort(data, low, pivot_index - 1)
-            QuickSort._quick_sort(data, pivot_index + 1, high)
+            pivot_index = QuickSort._partition(data, low, high, key, reverse)
+            QuickSort._quick_sort(data, low, pivot_index - 1, key, reverse)
+            QuickSort._quick_sort(data, pivot_index + 1, high, key, reverse)
 
     @staticmethod
-    def _randomized_partition(data: List[int], low: int, high: int) -> int:
-        """Select random pivot and partition."""
-        random_index: int = random.randint(low, high)
-        data[random_index], data[high] = data[high], data[random_index]
-        return QuickSort._partition(data, low, high)
-
-    @staticmethod
-    def _partition(data: List[int], low: int, high: int) -> int:
-        pivot: int = data[high]
+    def _partition(
+        data: List[T],
+        low: int,
+        high: int,
+        key: Callable[[T], int],
+        reverse: bool,
+    ) -> int:
+        pivot = key(data[high])
         i: int = low - 1
 
         for j in range(low, high):
-            if data[j] <= pivot:
+            current = key(data[j])
+
+            should_swap: bool = (
+                current <= pivot if not reverse else current >= pivot
+            )
+
+            if should_swap:
                 i += 1
                 data[i], data[j] = data[j], data[i]
 
@@ -55,9 +75,11 @@ def main() -> None:
 
     print("Original List:", data)
 
-    sorted_data: List[int] = QuickSort.sort(data.copy())
+    asc_sorted = QuickSort.sort(data.copy())
+    desc_sorted = QuickSort.sort(data.copy(), reverse=True)
 
-    print("Sorted List:", sorted_data)
+    print("Ascending:", asc_sorted)
+    print("Descending:", desc_sorted)
 
 
 if __name__ == "__main__":
